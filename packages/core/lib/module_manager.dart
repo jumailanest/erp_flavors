@@ -3,41 +3,40 @@ import 'package:get_it/get_it.dart';
 
 abstract class Module {
   void registerDependencies(GetIt locator);
-
   Map<String, WidgetBuilder> getRoutes();
 }
 
 class ModuleManager {
   static final ModuleManager _instance = ModuleManager._internal();
-
   factory ModuleManager() => _instance;
-
   ModuleManager._internal();
 
-  final GetIt _locator = GetIt.instance;
-  final Map<String, WidgetBuilder> _routes = {};
   final List<Module> _modules = [];
 
-  GetIt get locator => _locator;
+  List<Module> get modules => _modules;
 
   void registerModule(Module module) {
-    module.registerDependencies(_locator);
-    _routes.addAll(module.getRoutes());
-    _modules.add(module);
+    if (!_modules.any((m) => m.runtimeType == module.runtimeType)) {
+      print('Registering module: ${module.runtimeType}');
+      module.registerDependencies(GetIt.instance);
+      _modules.add(module);
+      print('Module registered successfully. Total modules: ${_modules.length}');
+    } else {
+      print('Module ${module.runtimeType} already registered, skipping');
+    }
   }
 
   Route<dynamic>? generateRoute(RouteSettings settings) {
-    final builder = _routes[settings.name];
-    if (builder != null) {
-      return MaterialPageRoute(
-        builder: (context) => Builder(builder: (newContext) => builder(newContext)),
-        settings: settings,
-      );
+    for (var module in _modules) {
+      final routes = module.getRoutes();
+      final routeBuilder = routes[settings.name];
+      if (routeBuilder != null) {
+        return MaterialPageRoute(
+          builder: routeBuilder,
+          settings: settings,
+        );
+      }
     }
-    return MaterialPageRoute(
-      builder: (context) => const Scaffold(body: Center(child: Text('Route not found'))),
-    );
+    return null;
   }
-
-  List<Module> get modules => _modules;
 }

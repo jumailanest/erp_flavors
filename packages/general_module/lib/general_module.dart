@@ -6,7 +6,13 @@ import 'src/theme_service.dart';
 class GeneralModule implements Module {
   @override
   void registerDependencies(GetIt locator) {
-    locator.registerSingleton<ThemeServiceProvider>(ThemeServiceProvider());
+    if (!locator.isRegistered<ThemeServiceProvider>()) {
+      print('Registering ThemeServiceProvider');
+      locator.registerSingleton<ThemeServiceProvider>(ThemeServiceProvider());
+      print('ThemeServiceProvider registered successfully');
+    } else {
+      print('ThemeServiceProvider already registered, skipping');
+    }
   }
 
   @override

@@ -2,20 +2,26 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:core/module_manager.dart';
-import 'package:general_module/general_module.dart';
 import 'package:crm_module/crm_module.dart';
 import 'package:general_module/src/theme_config.dart';
 import '../../injection.dart';
 import '../../shell_screen.dart';
 import 'package:general_module/src/theme_service.dart';
-// Factory map for CRM flavor
-final Map<String, Module Function()> moduleFactories = {'GeneralModule': () => GeneralModule(), 'CrmModule': () => CrmModule()};
+import 'package:get_it/get_it.dart';
 
-void main() async {
+// Factory map for CRM flavor
+final Map<String, Module Function()> moduleFactories = {
+  'CrmModule': () => CrmModule(),
+};
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Configure injection
   await configureInjection();
 
   final moduleManager = ModuleManager();
+  final getIt = GetIt.instance;
 
   const mockJson = '''
   [
@@ -25,10 +31,7 @@ void main() async {
 
   final moduleData = jsonDecode(mockJson) as List<dynamic>;
 
-  // Register general module
-  moduleManager.registerModule(GeneralModule());
-
-  // Register flavor-specific module
+  // Register flavor-specific modules
   for (var module in moduleData) {
     final moduleClass = module['moduleClass'] as String;
     final moduleFactory = moduleFactories[moduleClass];

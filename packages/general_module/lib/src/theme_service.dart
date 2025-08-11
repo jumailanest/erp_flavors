@@ -5,6 +5,15 @@ class ThemeServiceProvider extends ChangeNotifier {
 
   bool get isDarkModeOn => _isDarkModeOn;
 
+  ThemeServiceProvider() {
+    // Initialize synchronously
+  }
+
+  static Future<ThemeServiceProvider> create() async {
+    // Simplified creation without async work
+    return ThemeServiceProvider();
+  }
+
   void toggleTheme() {
     _isDarkModeOn = !_isDarkModeOn;
     notifyListeners();

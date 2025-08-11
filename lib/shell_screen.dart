@@ -27,17 +27,41 @@ class _ShellScreenState extends State<ShellScreen> {
     final routeName = widget.modules[index]['route']!;
     WidgetBuilder? builder;
 
+    print('Loading module screen for route: $routeName');
+    print('Available modules: ${ModuleManager().modules.length}');
+    
     for (final module in ModuleManager().modules) {
+      print('Checking module: ${module.runtimeType}');
       final routes = module.getRoutes();
+      print('Module routes: ${routes.keys}');
+      
       if (routes.containsKey(routeName)) {
         builder = routes[routeName];
+        print('Found builder for route: $routeName');
         break;
       }
     }
 
+    if (builder == null) {
+      print('No builder found for route: $routeName');
+    }
+
     setState(() {
       _selectedIndex = index;
-      _currentScreen = builder != null ? builder(context) : const Center(child: Text('Module not found'));
+      _currentScreen = builder != null ? builder(context) : Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            const Text('Module not found', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Route: /hr', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 16),
+            Text('Available modules: ${ModuleManager().modules.length}'),
+          ],
+        ),
+      );
     });
   }
 
